@@ -63,7 +63,7 @@ echo "Target Disk: $TARGET_DISK (Btrfs Partition Size: $((BTRFS_SIZE / 1024 / 10
 echo "Wiping disk and starting installation in 5 seconds... Press Ctrl+C to abort."
 sleep 5
 
-# 使用 Python 精準寫入裝置路徑與第二分區位元組數（避免 archinstall Unit 列舉錯誤）
+# 使用 Python 精準寫入裝置路徑與第二分區位元組數
 python3 -c '
 import json, sys
 with open("user_configuration.json", "r") as f:
