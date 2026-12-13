@@ -13,7 +13,7 @@ sudo pacman -Syu --needed \
   firefox firefox-i18n-zh-tw bluez bluez-utils cups ufw power-profiles-daemon \
   avahi nss-mdns smartmontools unrar unzip p7zip btop fastfetch vim \
   flatpak starship eza bat dust procs zoxide fd ripgrep \
-  plymouth snap-pac inotify-tools jq
+  plymouth snap-pac inotify-tools jq btrfs-assistant
 
 sudo pacman -S --needed \
   intel-media-driver libva-intel-driver libvpl mesa vpl-gpu-rt \
