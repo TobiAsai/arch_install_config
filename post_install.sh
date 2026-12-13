@@ -71,3 +71,14 @@ EOF
 
 sudo pacman -S go rustup nodejs npm bun podman wezterm neovim
 rustup default stable
+
+mkdir ~/Work
+git clone https://aur.archlinux.org/paru.git ~/Work/paru
+cd ~/Work/paru/
+makepkg -si
+
+cd ~
+paru -S limine-snapper-sync
+paru -S limine-mkinitcpio-hook
+sudo sed -i '/^HOOKS=/ s/filesystems/filesystems btrfs-overlayfs/' /etc/mkinitcpio.conf
+sudo limine-update
