@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 
 sudo pacman -Syu --needed \
+  base-devel \
   plasma-desktop plasma-login-manager plasma-nm plasma-pa plasma-firewall \
   plasma-systemmonitor plasma-thunderbolt plasma-browser-integration \
   powerdevil kscreen bluedevil breeze-gtk kde-gtk-config xsettingsd \
