@@ -81,6 +81,24 @@ cd ~/Work/paru/
 makepkg -si
 
 cd ~
+paru -S --needed arch-update-bin
+arch-update --tray --enable
+sleep 3 && arch-update --tray
+arch-update --check --enable
+sudo pacman -S --needed xdg-terminal-exec
+touch ~/.config/xdg-terminals.list
+echo "org.wezfurlong.wezterm.desktop" >>~/.config/xdg-terminals.list
+echo "com.mitchellh.ghostty.desktop" >>~/.config/xdg-terminals.list
+echo "kitty.desktop" >>~/.config/xdg-terminals.list
+echo "Alacritty.desktop" >>~/.config/xdg-terminals.list
+cat <<'EOF' >>~/.config/xdg-terminals.list
+org.wezfurlong.wezterm.desktop
+com.mitchellh.ghostty.desktop
+kitty.desktop
+Alacritty.desktop
+EOF
+
+cd ~
 paru -S --needed limine-snapper-sync limine-mkinitcpio-hook
 # 1. 調整 mkinitcpio HOOKS：切換為 systemd + sd-vconsole 並加入 btrfs-overlayfs
 sudo sed -i '/^HOOKS=/s/\budev\b/systemd/; /^HOOKS=/s/\bkeymap consolefont\b/sd-vconsole/; /^HOOKS=/s/\bfilesystems\b/filesystems btrfs-overlayfs/' /etc/mkinitcpio.conf
