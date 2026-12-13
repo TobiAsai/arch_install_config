@@ -1,3 +1,5 @@
+#!/usr/bin/env bash
+
 sudo pacman -Syu --needed \
   plasma-desktop plasma-login-manager plasma-nm plasma-pa plasma-firewall \
   plasma-systemmonitor plasma-thunderbolt plasma-browser-integration \
@@ -69,7 +71,7 @@ Host codeberg.org
   User git
 EOF
 
-sudo pacman -S go rustup nodejs npm bun podman wezterm neovim
+sudo pacman -S --needed go rustup nodejs npm bun podman wezterm neovim
 rustup default stable
 
 mkdir ~/Work
@@ -78,7 +80,20 @@ cd ~/Work/paru/
 makepkg -si
 
 cd ~
-paru -S limine-snapper-sync
-paru -S limine-mkinitcpio-hook
-sudo sed -i '/^HOOKS=/ s/filesystems/filesystems btrfs-overlayfs/' /etc/mkinitcpio.conf
+paru -S --needed limine-snapper-sync limine-mkinitcpio-hook
+# 1. 調整 mkinitcpio HOOKS：切換為 systemd + sd-vconsole 並加入 btrfs-overlayfs
+sudo sed -i '/^HOOKS=/s/\budev\b/systemd/; /^HOOKS=/s/\bkeymap consolefont\b/sd-vconsole/; /^HOOKS=/s/\bfilesystems\b/filesystems btrfs-overlayfs/' /etc/mkinitcpio.conf
+
+# 2. 動態取得目前根分區 PARTUUID 並寫入 Limine 靜默啟動設定
+ROOT_PARTUUID=$(findmnt -no PARTUUID /)
+sudo tee /etc/default/limine <<EOF
+ESP_PATH="/boot"
+KERNEL_CMDLINE[default]="root=PARTUUID=${ROOT_PARTUUID} zswap.enabled=0 rootflags=subvol=@ rw rootfstype=btrfs quiet loglevel=3 rd.udev.log_level=3 vt.global_cursor_default=0 systemd.show_status=auto rd.systemd.show_status=auto"
+EOF
+
+# 3. 抑制核心層級的即時警訊輸出至螢幕
+echo "kernel.printk = 3 3 3 3" | sudo tee /etc/sysctl.d/20-quiet-printk.conf
+
+# 4. 重新生成 initramfs 並同步 Limine 與 Snapper 選單
 sudo limine-update
+sudo limine-snapper-sync
