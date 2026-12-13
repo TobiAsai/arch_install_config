@@ -2,7 +2,7 @@
 set -euo pipefail
 
 # 請替換為你存放設定檔的 RAW 網址
-REPO_URL="https://raw.githubusercontent.com/你的帳號/你的倉庫/main"
+REPO_URL="https://raw.githubusercontent.com/TobiAsai/arch_install_config/main"
 
 echo "=== 1. 設定系統帳號與密碼（不會上傳至網路） ==="
 # 因為腳本可能透過 curl | bash 執行，明確從 /dev/tty 讀取鍵盤輸入
