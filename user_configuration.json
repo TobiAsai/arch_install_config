@@ -102,16 +102,16 @@
                 "unit": "B",
                 "value": 512
               },
-              "unit": "Percent",
-              "value": 100
+              "unit": "B",
+              "value": 12883853312
             },
             "start": {
               "sector_size": {
                 "unit": "B",
                 "value": 512
               },
-              "unit": "GiB",
-              "value": 8
+              "unit": "B",
+              "value": 8590983168
             },
             "status": "create",
             "type": "primary"
@@ -272,11 +272,11 @@
     "xsettingsd",
     "firefox",
     "firefox-i18n-zh-tw",
-    "flatpak",
     "plymouth",
     "snap-pac",
     "inotify-tools",
     "jq",
+    "flatpak",
     "mesa",
     "lib32-mesa",
     "vulkan-radeon",
