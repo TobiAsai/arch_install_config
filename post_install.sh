@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 
 sudo pacman -Syu --needed \
-  base-devel \
+  base-devel fish \
   plasma-desktop plasma-login-manager plasma-nm plasma-pa plasma-firewall \
   plasma-systemmonitor plasma-thunderbolt plasma-browser-integration \
   powerdevil kscreen bluedevil breeze-gtk kde-gtk-config xsettingsd \
@@ -27,7 +27,8 @@ sudo ufw default deny incoming
 sudo ufw allow ssh
 sudo ufw --force enable
 
-chsh -s /usr/bin/fish
+# chsh -s /usr/bin/fish
+sudo usermod -s /usr/bin/fish "$USER"
 
 mkdir -p ~/.config/fish
 cat <<'EOF' >~/.config/fish/config.fish
@@ -53,9 +54,9 @@ if status is-interactive
 end
 EOF
 
-mkdir ~/.ssh
+mkdir -p ~/.ssh
 touch ~/.ssh/config
-cat <<'EOF' >>~/.ssh/config
+cat <<'EOF' >~/.ssh/config
 Host github.com
   Hostname ssh.github.com
   Port 443
@@ -72,13 +73,20 @@ Host codeberg.org
   User git
 EOF
 
+sudo pacman -S --needed fcitx5-im fcitx5-chewing fcitx5-qt fcitx5-gtk fcitx5-chinese-addons fcitx5-rime
+sudo tee -a /etc/environment <<EOF
+GTK_IM_MODULE=fcitx
+QT_IM_MODULE=fcitx
+XMODIFIERS=@im=fcitx
+EOF
+
 sudo pacman -S --needed go rustup nodejs npm bun podman wezterm neovim
 rustup default stable
 
-mkdir ~/Work
+mkdir -p ~/Work
 git clone https://aur.archlinux.org/paru.git ~/Work/paru
 cd ~/Work/paru/
-makepkg -si
+makepkg -si --noconfirm
 
 cd ~
 paru -S --needed arch-update-bin
@@ -87,11 +95,7 @@ sleep 3 && arch-update --tray
 arch-update --check --enable
 sudo pacman -S --needed xdg-terminal-exec
 touch ~/.config/xdg-terminals.list
-echo "org.wezfurlong.wezterm.desktop" >>~/.config/xdg-terminals.list
-echo "com.mitchellh.ghostty.desktop" >>~/.config/xdg-terminals.list
-echo "kitty.desktop" >>~/.config/xdg-terminals.list
-echo "Alacritty.desktop" >>~/.config/xdg-terminals.list
-cat <<'EOF' >>~/.config/xdg-terminals.list
+cat <<'EOF' >~/.config/xdg-terminals.list
 org.wezfurlong.wezterm.desktop
 com.mitchellh.ghostty.desktop
 kitty.desktop
@@ -100,19 +104,19 @@ EOF
 
 cd ~
 paru -S --needed limine-snapper-sync limine-mkinitcpio-hook
-# 1. 調整 mkinitcpio HOOKS：切換為 systemd + sd-vconsole 並加入 btrfs-overlayfs
+# 調整 mkinitcpio HOOKS：切換為 systemd + sd-vconsole 並加入 btrfs-overlayfs
 sudo sed -i '/^HOOKS=/s/\budev\b/systemd/; /^HOOKS=/s/\bkeymap consolefont\b/sd-vconsole/; /^HOOKS=/s/\bfilesystems\b/filesystems btrfs-overlayfs/' /etc/mkinitcpio.conf
 
-# 2. 動態取得目前根分區 PARTUUID 並寫入 Limine 靜默啟動設定
+# 動態取得目前根分區 PARTUUID 並寫入 Limine 靜默啟動設定
 ROOT_PARTUUID=$(findmnt -no PARTUUID /)
 sudo tee /etc/default/limine <<EOF
 ESP_PATH="/boot"
 KERNEL_CMDLINE[default]="root=PARTUUID=${ROOT_PARTUUID} zswap.enabled=0 rootflags=subvol=@ rw rootfstype=btrfs quiet loglevel=3 rd.udev.log_level=3 vt.global_cursor_default=0 systemd.show_status=auto rd.systemd.show_status=auto"
 EOF
 
-# 3. 抑制核心層級的即時警訊輸出至螢幕
+# 抑制核心層級的即時警訊輸出至螢幕
 echo "kernel.printk = 3 3 3 3" | sudo tee /etc/sysctl.d/20-quiet-printk.conf
 
-# 4. 重新生成 initramfs 並同步 Limine 與 Snapper 選單
+# 重新生成 initramfs 並同步 Limine 與 Snapper 選單
 sudo limine-update
 sudo limine-snapper-sync
