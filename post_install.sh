@@ -1,75 +1,73 @@
-#!/usr/bin/env bash
-set -euo pipefail
+sudo pacman -Syu --needed \
+  plasma-desktop plasma-login-manager plasma-nm plasma-pa plasma-firewall \
+  plasma-systemmonitor plasma-thunderbolt plasma-browser-integration \
+  powerdevil kscreen bluedevil breeze-gtk kde-gtk-config xsettingsd \
+  dolphin konsole kate ark gwenview spectacle haruna kcalc filelight \
+  kdeconnect kinfocenter kio-admin partitionmanager kwallet-pam kwalletmanager \
+  kdegraphics-thumbnailers ffmpegthumbs ffmpegthumbnailer poppler-glib \
+  gst-libav gst-plugin-dav1d gst-plugin-pipewire gst-plugins-bad gst-plugins-ugly \
+  phonon-qt6-vlc vlc-plugins-all libdvdcss libgsf libopenraw \
+  noto-fonts noto-fonts-cjk noto-fonts-emoji ttf-meslo-nerd ttf-liberation ttf-dejavu \
+  firefox firefox-i18n-zh-tw bluez bluez-utils cups ufw power-profiles-daemon \
+  avahi nss-mdns smartmontools unrar unzip p7zip btop fastfetch vim \
+  flatpak starship eza bat dust procs zoxide fd ripgrep \
+  plymouth snap-pac inotify-tools jq
 
-# 自動抓出系統中第一個 UID >= 1000 的一般使用者
-TARGET_USER=$(awk -F: '$3 >= 1000 && $1 != "nobody" {print $1; exit}' /etc/passwd)
-echo "Target User: $TARGET_USER"
+sudo pacman -S --needed \
+  intel-media-driver libva-intel-driver libvpl mesa vpl-gpu-rt \
+  vulkan-intel vulkan-nouveau vulkan-radeon \
+  xf86-video-amdgpu xf86-video-ati xf86-video-nouveau
 
-echo "=== 1. Configure Early KMS & Plymouth Splash ==="
-KMS_MODS=""
-lspci | grep -qiE "AMD.*(VGA|Display)" && KMS_MODS="$KMS_MODS amdgpu"
-lspci | grep -qiE "Intel.*(VGA|Display)" && KMS_MODS="$KMS_MODS i915"
-lspci | grep -qiE "NVIDIA.*(VGA|Display)" && KMS_MODS="$KMS_MODS nouveau"
+sudo systemctl enable plasmalogin NetworkManager bluetooth cups ufw power-profiles-daemon avahi-daemon
+sudo ufw default allow outgoing
+sudo ufw default deny incoming
+sudo ufw allow ssh
+sudo ufw --force enable
 
-if [ -n "$KMS_MODS" ]; then
-  sed -i "s/^MODULES=(/MODULES=(${KMS_MODS# } /" /etc/mkinitcpio.conf
-fi
+chsh -s /usr/bin/fish
 
-# 在 udev 後面插入 plymouth 勾子並以 bgrt (主機板 Logo) 主題重建 initramfs
-sed -i 's/\(HOOKS=.*udev\)/\1 plymouth/' /etc/mkinitcpio.conf
-plymouth-set-default-theme -R bgrt
+mkdir -p ~/.config/fish
+cat <<'EOF' >~/.config/fish/config.fish
+if status is-interactive
+    starship init fish | source
 
-echo "=== 2. Suppress systemd fsck Console Output ==="
-mkdir -p /etc/systemd/system/systemd-fsck-root.service.d
-cat <<EOF >/etc/systemd/system/systemd-fsck-root.service.d/quiet.conf
-[Service]
-StandardOutput=null
-StandardError=journal+console
+    # 啟動 zoxide 智慧目錄跳轉
+    zoxide init fish | source
+
+    # 使用 alias 替換基礎檢視指令
+    alias ls='eza --icons --group-directories-first'
+    alias ll='eza -l --icons --git --group-directories-first'
+    alias la='eza -la --icons --git --group-directories-first'
+    alias tree='eza --tree --icons'
+    alias cat='bat'
+    alias top='btop'
+    alias du='dust'
+    alias ps='procs'
+
+    # 使用 abbr 替換搜尋指令（輸入後按空白鍵會自動展開，方便加參數）
+    abbr -a grep rg
+    abbr -a find fd
+end
 EOF
 
-echo "=== 3. Install AUR Helper (paru) ==="
-echo "$TARGET_USER ALL=(ALL) NOPASSWD: ALL" >/etc/sudoers.d/99_temp_install
-chmod 440 /etc/sudoers.d/99_temp_install
+mkdir ~/.ssh
+touch ~/.ssh/config
+cat <<'EOF' >>~/.ssh/config
+Host github.com
+  Hostname ssh.github.com
+  Port 443
+  User git
 
-sudo -u "$TARGET_USER" bash -c '
-    cd /tmp
-    git clone https://aur.archlinux.org/paru-bin.git
-    cd paru-bin
-    makepkg -si --noconfirm
-    cd /tmp && rm -rf paru-bin
-'
+Host gitlab.com
+  Hostname altssh.gitlab.com
+  Port 443
+  User git
 
-echo "=== 4. Configure Limine + Snapper Boot Menu & Quiet Boot ==="
-sudo -u "$TARGET_USER" paru -S --noconfirm --needed limine-mkinitcpio-hook limine-snapper-sync
-
-# 將靜音開機參數寫入 /etc/default/limine（由 limine-mkinitcpio-hook 統一管理）
-mkdir -p /etc/default
-cat <<EOF >>/etc/default/limine
-KERNEL_CMDLINE[default]+="quiet splash loglevel=3 rd.udev.log_level=3 vt.global_cursor_default=0"
+Host codeberg.org
+  Hostname ssh.codeberg.org
+  Port 2222
+  User git
 EOF
 
-# 配置 limine-snapper-sync 限制最多保留 8 個開機快照條目並套用靜音參數
-if [ -f /etc/limine-snapper-sync.conf ]; then
-  sed -i 's/^#*MAX_SNAPSHOT_ENTRIES=.*/MAX_SNAPSHOT_ENTRIES=8/' /etc/limine-snapper-sync.conf
-  sed -i 's|^#*KERNEL_CMDLINE=.*|KERNEL_CMDLINE="quiet splash loglevel=3 rd.udev.log_level=3 vt.global_cursor_default=0"|' /etc/limine-snapper-sync.conf
-fi
-
-# 產生結構化的 Limine 選單與初始快照條目
-limine-mkinitcpio
-
-# 啟用 Snapper 定時任務與 Limine 快照同步服務
-systemctl enable snapper-timeline.timer
-systemctl enable snapper-cleanup.timer
-systemctl enable limine-snapper-sync.service
-
-# 清除暫時免密碼 sudo 權限
-rm -f /etc/sudoers.d/99_temp_install
-
-echo "=== 5. Configure Fish Shell & KDE Breeze Dark Theme ==="
-if [ -n "$TARGET_USER" ]; then
-  chsh -s /usr/bin/fish "$TARGET_USER"
-  sudo -u "$TARGET_USER" xdg-user-dirs-update
-  sudo -u "$TARGET_USER" lookandfeeltool -a org.kde.breezedark.desktop || true
-fi
-
-echo "=== Post-Install Complete ==="
+sudo pacman -S go rustup nodejs npm bun podman wezterm neovim
+rustup default stable
