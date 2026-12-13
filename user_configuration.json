@@ -310,7 +310,7 @@
   },
   "script": null,
   "services": [
-    "plasma-login-manager",
+    "plasmalogin",
     "power-profiles-daemon",
     "avahi-daemon"
   ],

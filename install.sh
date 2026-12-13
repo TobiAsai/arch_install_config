@@ -2,7 +2,7 @@
 set -euo pipefail
 
 # 若透過 curl | bash 執行，請替換為你存放設定檔的實際 RAW 網址
-REPO_URL="https://raw.githubusercontent.com/TobiAsai/arch_install_config/main"
+REPO_URL="https://raw.githubusercontent.com/你的帳號/你的倉庫/main"
 
 echo "=== 1. Set User and Root Password (Local Only) ==="
 read -rp "Enter username to create: " INPUT_USER </dev/tty
