@@ -79,6 +79,18 @@ GTK_IM_MODULE=fcitx
 QT_IM_MODULE=fcitx
 XMODIFIERS=@im=fcitx
 EOF
+mkdir -p ~/.local/share/fcitx5/rime
+touch ~/.local/share/fcitx5/rime/default.custom.yaml
+cat <<'EOF' >~/.local/share/fcitx5/rime/default.custom.yaml
+patch:
+  ascii_composer/good_old_caps_lock: false
+  ascii_composer/switch_key:
+    Caps_Lock: noop
+    Shift_L: noop
+    Shift_R: noop
+    Control_L: noop
+    Control_R: noop
+EOF
 
 sudo pacman -S --needed go rustup nodejs npm bun podman wezterm neovim
 rustup default stable
