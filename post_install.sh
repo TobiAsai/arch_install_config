@@ -5,13 +5,13 @@ sudo pacman -Syu --needed \
   plasma-desktop plasma-login-manager plasma-nm plasma-pa plasma-firewall \
   plasma-systemmonitor plasma-thunderbolt plasma-browser-integration \
   powerdevil kscreen bluedevil breeze-gtk kde-gtk-config xsettingsd \
-  dolphin konsole kate ark gwenview spectacle haruna kcalc filelight \
+  dolphin konsole kate ark spectacle filelight \
   kdeconnect kinfocenter kio-admin partitionmanager kwallet-pam kwalletmanager \
   kdegraphics-thumbnailers ffmpegthumbs ffmpegthumbnailer poppler-glib \
   gst-libav gst-plugin-dav1d gst-plugin-pipewire gst-plugins-bad gst-plugins-ugly \
   phonon-qt6-vlc vlc-plugins-all libdvdcss libgsf libopenraw \
   noto-fonts noto-fonts-cjk noto-fonts-emoji ttf-meslo-nerd ttf-liberation ttf-dejavu \
-  firefox firefox-i18n-zh-tw bluez bluez-utils cups ufw power-profiles-daemon \
+  bluez bluez-utils cups ufw power-profiles-daemon \
   avahi nss-mdns smartmontools unrar unzip p7zip btop fastfetch vim \
   flatpak starship eza bat dust procs zoxide fd ripgrep \
   plymouth snap-pac inotify-tools jq btrfs-assistant
@@ -54,6 +54,8 @@ if status is-interactive
 end
 EOF
 
+starship preset nerd-font-symbols -o ~/.config/starship.toml
+
 mkdir -p ~/.ssh
 touch ~/.ssh/config
 cat <<'EOF' >~/.ssh/config
@@ -72,11 +74,10 @@ Host codeberg.org
   Port 2222
   User git
 EOF
+chmod 700 ~/.ssh && chmod 600 ~/.ssh/config
 
 sudo pacman -S --needed fcitx5-im fcitx5-chewing fcitx5-qt fcitx5-gtk fcitx5-chinese-addons fcitx5-rime
 sudo tee -a /etc/environment <<EOF
-GTK_IM_MODULE=fcitx
-QT_IM_MODULE=fcitx
 XMODIFIERS=@im=fcitx
 EOF
 mkdir -p ~/.local/share/fcitx5/rime
@@ -85,14 +86,14 @@ cat <<'EOF' >~/.local/share/fcitx5/rime/default.custom.yaml
 patch:
   ascii_composer/good_old_caps_lock: false
   ascii_composer/switch_key:
-    Caps_Lock: nook
+    Caps_Lock: noop
     Shift_L: noop
     Shift_R: noop
     Control_L: noop
     Control_R: noop
 EOF
 
-sudo pacman -S --needed go rustup nodejs npm bun podman wezterm neovim
+sudo pacman -S --needed go rustup nodejs npm bun podman wezterm neovim scrcpy cmus
 rustup default stable
 
 mkdir -p ~/Work
@@ -103,7 +104,6 @@ makepkg -si
 cd ~
 paru -S --needed arch-update-bin
 arch-update --tray --enable
-sleep 3 && arch-update --tray
 arch-update --check --enable
 sudo pacman -S --needed xdg-terminal-exec
 touch ~/.config/xdg-terminals.list
@@ -113,6 +113,8 @@ com.mitchellh.ghostty.desktop
 kitty.desktop
 Alacritty.desktop
 EOF
+
+paru -S --needed zerx-lab-fluxdown-bin brave-origin-bin
 
 cd ~
 paru -S --needed limine-snapper-sync limine-mkinitcpio-hook
@@ -139,3 +141,9 @@ sudo sed -i '/^HOOKS=/s/\bfilesystems\b/filesystems btrfs-overlayfs/' /etc/mkini
 # 重新生成 initramfs 並同步 Limine 與 Snapper 選單
 sudo limine-update
 sudo limine-snapper-sync
+
+fish -c 'set -U fish_greeting ""'
+
+flatpak install -y flathub \
+  org.kde.haruna org.kde.kcalc org.kde.elisa \
+  org.kde.okular org.kde.koko org.kde.kolourpaint org.kde.skanpage
