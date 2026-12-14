@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 
 sudo pacman -Syu --needed \
-  base-devel fish \
+  base-devel fish git \
   plasma-desktop plasma-login-manager plasma-nm plasma-pa plasma-firewall \
   plasma-systemmonitor plasma-thunderbolt plasma-browser-integration \
   powerdevil kscreen bluedevil breeze-gtk kde-gtk-config xsettingsd \
@@ -14,7 +14,8 @@ sudo pacman -Syu --needed \
   bluez bluez-utils cups ufw power-profiles-daemon \
   avahi nss-mdns smartmontools unrar unzip p7zip btop fastfetch vim \
   flatpak starship eza bat dust procs zoxide fd ripgrep \
-  plymouth snap-pac inotify-tools jq btrfs-assistant
+  plymouth snap-pac inotify-tools jq btrfs-assistant \
+  fwupd man-db wl-clipboard plasma-disks lazygit less
 
 sudo pacman -S --needed \
   intel-media-driver libva-intel-driver libvpl mesa vpl-gpu-rt \
@@ -93,7 +94,8 @@ patch:
     Control_R: noop
 EOF
 
-sudo pacman -S --needed go rustup nodejs npm bun podman wezterm neovim scrcpy cmus
+sudo pacman -S --needed go rustup nodejs npm bun podman wezterm neovim scrcpy cmus \
+  cmake ninja clang gdb lldb podman-compose zed
 rustup default stable
 
 mkdir -p ~/Work
@@ -146,4 +148,6 @@ fish -c 'set -U fish_greeting ""'
 
 flatpak install -y flathub \
   org.kde.haruna org.kde.kcalc org.kde.elisa \
-  org.kde.okular org.kde.koko org.kde.kolourpaint org.kde.skanpage
+  org.kde.okular org.kde.koko org.kde.kolourpaint org.kde.skanpage \
+  io.podman_desktop.PodmanDesktop io.github.db_mobile.resonance \
+  com.github.tchx84.Flatseal it.mijorus.gearlever
