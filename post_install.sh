@@ -1,5 +1,10 @@
 #!/usr/bin/env bash
 
+# 啟用 pacman 彩色輸出、進度條吃豆人動畫與詳細套件列表
+sudo sed -i 's/^#Color/Color/' /etc/pacman.conf
+sudo sed -i 's/^#VerbosePkgLists/VerbosePkgLists/' /etc/pacman.conf
+grep -q '^ILoveCandy' /etc/pacman.conf || sudo sed -i '/^Color/a ILoveCandy' /etc/pacman.conf
+
 sudo pacman -Syu --needed \
   base-devel fish git openssh \
   plasma-desktop plasma-login-manager plasma-nm plasma-pa plasma-firewall \
