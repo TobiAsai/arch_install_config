@@ -85,7 +85,7 @@ cat <<'EOF' >~/.local/share/fcitx5/rime/default.custom.yaml
 patch:
   ascii_composer/good_old_caps_lock: false
   ascii_composer/switch_key:
-    Caps_Lock: noop
+    Caps_Lock: nook
     Shift_L: noop
     Shift_R: noop
     Control_L: noop
@@ -98,7 +98,7 @@ rustup default stable
 mkdir -p ~/Work
 git clone https://aur.archlinux.org/paru.git ~/Work/paru
 cd ~/Work/paru/
-makepkg -si --noconfirm
+makepkg -si
 
 cd ~
 paru -S --needed arch-update-bin
@@ -116,24 +116,25 @@ EOF
 
 cd ~
 paru -S --needed limine-snapper-sync limine-mkinitcpio-hook
-# 調整 mkinitcpio HOOKS：切換為 systemd + sd-vconsole 並加入 btrfs-overlayfs
+# 調整 mkinitcpio HOOKS：加入 btrfs-overlayfs
+sudo sed -i '/^HOOKS=/s/\bfilesystems\b/filesystems btrfs-overlayfs/' /etc/mkinitcpio.conf
 # sudo sed -i '/^HOOKS=/s/\budev\b/systemd/; /^HOOKS=/s/\bkeymap consolefont\b/sd-vconsole/; /^HOOKS=/s/\bfilesystems\b/filesystems btrfs-overlayfs/' /etc/mkinitcpio.conf
-sudo sed -i '/^HOOKS=/s/\budev\b/systemd plymouth/; /^HOOKS=/s/\bkeymap consolefont\b/sd-vconsole/; /^HOOKS=/s/\bfilesystems\b/filesystems btrfs-overlayfs/' /etc/mkinitcpio.conf
+# sudo sed -i '/^HOOKS=/s/\budev\b/systemd plymouth/; /^HOOKS=/s/\bkeymap consolefont\b/sd-vconsole/; /^HOOKS=/s/\bfilesystems\b/filesystems btrfs-overlayfs/' /etc/mkinitcpio.conf
 
 # 動態取得目前根分區 PARTUUID 並寫入 Limine 靜默啟動設定
-ROOT_PARTUUID=$(findmnt -no PARTUUID /)
-sudo tee /etc/default/limine <<EOF
-ESP_PATH="/boot"
-KERNEL_CMDLINE[default]="root=PARTUUID=${ROOT_PARTUUID} zswap.enabled=0 rootflags=subvol=@ rw rootfstype=btrfs quiet splash loglevel=3 rd.udev.log_level=3 vt.global_cursor_default=0 systemd.show_status=auto rd.systemd.show_status=auto"
-EOF
-sudo plymouth-set-default-theme -R bgrt
+# ROOT_PARTUUID=$(findmnt -no PARTUUID /)
+# sudo tee /etc/default/limine <<EOF
+# ESP_PATH="/boot"
+# KERNEL_CMDLINE[default]="root=PARTUUID=${ROOT_PARTUUID} zswap.enabled=0 rootflags=subvol=@ rw rootfstype=btrfs quiet splash loglevel=3 rd.udev.log_level=3 vt.global_cursor_default=0 systemd.show_status=auto rd.systemd.show_status=auto"
+# EOF
+# sudo plymouth-set-default-theme -R bgrt
 # sudo tee /etc/default/limine <<EOF
 # ESP_PATH="/boot"
 # KERNEL_CMDLINE[default]="root=PARTUUID=${ROOT_PARTUUID} zswap.enabled=0 rootflags=subvol=@ rw rootfstype=btrfs quiet loglevel=3 rd.udev.log_level=3 vt.global_cursor_default=0 systemd.show_status=auto rd.systemd.show_status=auto"
 # EOF
 
 # 抑制核心層級的即時警訊輸出至螢幕
-echo "kernel.printk = 3 3 3 3" | sudo tee /etc/sysctl.d/20-quiet-printk.conf
+# echo "kernel.printk = 3 3 3 3" | sudo tee /etc/sysctl.d/20-quiet-printk.conf
 
 # 重新生成 initramfs 並同步 Limine 與 Snapper 選單
 sudo limine-update
