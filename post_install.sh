@@ -104,7 +104,7 @@ cd ~/Work/paru/
 makepkg -si
 
 cd ~
-paru -S --needed arch-update-bin
+paru -S --needed arch-update-bin catppuccin-plasma-colorscheme-macchiato
 arch-update --tray --enable
 arch-update --check --enable
 sudo pacman -S --needed xdg-terminal-exec
