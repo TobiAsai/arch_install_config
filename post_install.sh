@@ -144,6 +144,11 @@ sudo sed -i '/^HOOKS=/s/\bfilesystems\b/filesystems btrfs-overlayfs/' /etc/mkini
 sudo limine-update
 sudo limine-snapper-sync
 
+# 修改limine 選單時間
+sudo sed -i 's/^timeout:[[:space:]]*[0-9]\+/timeout: 7/' /boot/limine.conf
+sudo limine-update
+sudo limine-snapper-sync
+
 fish -c 'set -U fish_greeting ""'
 
 flatpak install -y flathub \
